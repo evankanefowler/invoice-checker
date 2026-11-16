@@ -14,16 +14,21 @@ def check_invoices(path):
         for line_number, row in enumerate(reader, start=2):
             number = row["invoice_number"]
 
-            # 1. Missing amount
-            if not row["amount"].strip():
-                problems.append(f"Line {line_number}: {number} is missing an amount")
-
-            # 2. Duplicate invoice number
+            # Duplicate invoice number (checked first so short rows count too)
             if number in seen_numbers:
                 problems.append(f"Line {line_number}: {number} is a duplicate invoice number")
             seen_numbers.add(number)
 
-            # 3. Bad date (must be YYYY-MM-DD and a real calendar date)
+            # Short row: DictReader fills missing columns with None
+            if None in row.values():
+                problems.append(f"Line {line_number}: {number} is missing fields")
+                continue
+
+            # Missing amount
+            if not row["amount"].strip():
+                problems.append(f"Line {line_number}: {number} is missing an amount")
+
+            # Bad date (must be YYYY-MM-DD and a real calendar date)
             try:
                 datetime.strptime(row["date"], "%Y-%m-%d")
             except ValueError:
