@@ -1,4 +1,5 @@
 import csv
+import math
 from datetime import datetime
 
 CSV_FILE = "invoices.csv"
@@ -27,6 +28,19 @@ def check_invoices(path):
             # Missing amount
             if not row["amount"].strip():
                 problems.append(f"Line {line_number}: {number} is missing an amount")
+
+            # Invalid or non-positive amount (allows "$" and thousands commas)
+            else:
+                amount = row["amount"].strip().removeprefix("$").replace(",", "")
+                try:
+                    value = float(amount)
+                except ValueError:
+                    value = math.nan  # not a number at all; treat like nan
+                # isfinite rejects nan and inf, which float() otherwise accepts
+                if not math.isfinite(value):
+                    problems.append(f"Line {line_number}: {number} has an invalid amount '{row['amount']}'")
+                elif value <= 0:
+                    problems.append(f"Line {line_number}: {number} has a non-positive amount '{row['amount']}'")
 
             # Bad date (must be YYYY-MM-DD and a real calendar date)
             try:
