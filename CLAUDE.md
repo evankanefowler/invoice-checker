@@ -16,3 +16,4 @@ A tiny Python script that reads invoices from a CSV file and flags problems
 
 ## Commands
 - Run: `python3 check_invoices.py`
+- Run server: `uvicorn main:app --reload` (activate .venv first)
