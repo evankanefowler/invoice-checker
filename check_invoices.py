@@ -7,6 +7,31 @@ from psycopg.rows import dict_row
 
 CSV_FILE = "invoices.csv"
 
+# CLI message for each kind of problem
+MESSAGES = {
+    "duplicate": "{label}: {invoice_number} is a duplicate invoice number",
+    "missing_fields": "{label}: {invoice_number} is missing fields",
+    "missing_amount": "{label}: {invoice_number} is missing an amount",
+    "invalid_amount": "{label}: {invoice_number} has an invalid amount '{value}'",
+    "non_positive_amount": "{label}: {invoice_number} has a non-positive amount '{value}'",
+    "bad_date": "{label}: {invoice_number} has a bad date '{value}'",
+}
+
+
+def problem(row, kind, value=None):
+    # row.get: CSV rows have no row_id key (a None value would trip the missing-fields check)
+    return {
+        "label": row["label"],
+        "row_id": row.get("row_id"),
+        "invoice_number": row["invoice_number"],
+        "kind": kind,
+        "value": value,
+    }
+
+
+def format_problem(p):
+    return MESSAGES[p["kind"]].format(**p)
+
 
 def check_rows(rows):
     """Check rows: dicts with label, invoice_number, customer, amount, invoice_date."""
@@ -14,22 +39,21 @@ def check_rows(rows):
     seen_numbers = set()
 
     for row in rows:
-        label = row["label"]
         number = row["invoice_number"]
 
         # Duplicate invoice number (checked first so short rows count too)
         if number in seen_numbers:
-            problems.append(f"{label}: {number} is a duplicate invoice number")
+            problems.append(problem(row, "duplicate"))
         seen_numbers.add(number)
 
         # Short row: a missing field is None (from the CSV or NULL from the database)
         if None in row.values():
-            problems.append(f"{label}: {number} is missing fields")
+            problems.append(problem(row, "missing_fields"))
             continue
 
         # Missing amount
         if not row["amount"].strip():
-            problems.append(f"{label}: {number} is missing an amount")
+            problems.append(problem(row, "missing_amount"))
 
         # Invalid or non-positive amount (allows "$" and thousands commas)
         else:
@@ -40,15 +64,15 @@ def check_rows(rows):
                 value = math.nan  # not a number at all; treat like nan
             # isfinite rejects nan and inf, which float() otherwise accepts
             if not math.isfinite(value):
-                problems.append(f"{label}: {number} has an invalid amount '{row['amount']}'")
+                problems.append(problem(row, "invalid_amount", row["amount"]))
             elif value <= 0:
-                problems.append(f"{label}: {number} has a non-positive amount '{row['amount']}'")
+                problems.append(problem(row, "non_positive_amount", row["amount"]))
 
         # Bad date (must be YYYY-MM-DD and a real calendar date)
         try:
             datetime.strptime(row["invoice_date"], "%Y-%m-%d")
         except ValueError:
-            problems.append(f"{label}: {number} has a bad date '{row['invoice_date']}'")
+            problems.append(problem(row, "bad_date", row["invoice_date"]))
 
     return problems
 
@@ -76,7 +100,8 @@ def check_staging():
             " FROM tb_invoice_staging ORDER BY id"
         ).fetchall()
     for row in rows:
-        row["label"] = f"Row {row.pop('id')}"
+        row["row_id"] = row.pop("id")
+        row["label"] = f"Row {row['row_id']}"
     return check_rows(rows)
 
 
@@ -84,7 +109,7 @@ if __name__ == "__main__":
     problems = check_invoices(CSV_FILE)
     if problems:
         print(f"Found {len(problems)} problem(s):")
-        for problem in problems:
-            print("  -", problem)
+        for p in problems:
+            print("  -", format_problem(p))
     else:
         print("All invoices look good!")
