@@ -18,7 +18,17 @@ function App() {
 
   if (error) return <p>Error: {error}</p>;
   if (!result) return <p>Loading…</p>;
-  return <pre>{JSON.stringify(result, null, 2)}</pre>;
+  return (
+    <div>
+      <h1>Invoice Checker</h1>
+      <p>{result.problem_count} problem(s) found</p>
+      <ul>
+        {result.problems.map((problem) => (
+          <li key={problem}>{problem}</li>
+        ))}
+      </ul>
+    </div>
+  );
 }
 
 export default App;
