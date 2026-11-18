@@ -9,6 +9,7 @@ or the staging table (`/check` endpoint). This is a learning project.
 ## Stack
 - Python 3 in a virtual environment (.venv)
 - FastAPI for the web server
+- frontend/: React + TypeScript (Vite) on localhost:5173, calls the API's `/check`
 - psycopg for talking to Postgres (allowed)
 - Don't add other pip packages unless I ask.
 
@@ -25,5 +26,6 @@ or the staging table (`/check` endpoint). This is a learning project.
 ## Commands
 - Run: `.venv/bin/python check_invoices.py`
 - Run server: `uvicorn main:app --reload` (activate .venv first)
+- Run frontend: `cd frontend && npm run dev`
 - DB setup (once): `createdb invoice_checker && psql -d invoice_checker -f schema.sql`
 - Load staging: `.venv/bin/python load_staging.py` (empties tb_invoice_staging, then loads invoices.csv)
