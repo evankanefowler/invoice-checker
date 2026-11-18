@@ -3,7 +3,8 @@
 ## What this is
 A tiny Python script that reads invoices from a CSV file and flags problems
 (missing amounts, duplicate invoice numbers, bad dates), plus a loader that copies
-the CSV into a local Postgres staging table. This is a learning project.
+the CSV into a local Postgres staging table. The same checks run on the CSV (CLI)
+or the staging table (`/check` endpoint). This is a learning project.
 
 ## Stack
 - Python 3 in a virtual environment (.venv)
@@ -22,7 +23,7 @@ the CSV into a local Postgres staging table. This is a learning project.
 - Keep CLAUDE.md current when the project changes.
 
 ## Commands
-- Run: `python3 check_invoices.py`
+- Run: `.venv/bin/python check_invoices.py`
 - Run server: `uvicorn main:app --reload` (activate .venv first)
 - DB setup (once): `createdb invoice_checker && psql -d invoice_checker -f schema.sql`
 - Load staging: `.venv/bin/python load_staging.py` (empties tb_invoice_staging, then loads invoices.csv)
