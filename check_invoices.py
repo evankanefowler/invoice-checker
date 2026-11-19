@@ -44,7 +44,7 @@ def check_rows(rows):
         # Duplicate invoice number (checked first so short rows count too)
         if number in seen_numbers:
             problems.append(problem(row, "duplicate"))
-        seen_numbers.add(number)
+        
 
         # Short row: a missing field is None (from the CSV or NULL from the database)
         if None in row.values():
