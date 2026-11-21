@@ -11,6 +11,7 @@ or the staging table (`/check` endpoint). This is a learning project.
 - FastAPI for the web server
 - frontend/: React + TypeScript (Vite) on localhost:5173, calls the API's `/check`
 - psycopg for talking to Postgres (allowed)
+- anthropic for the Claude API, python-dotenv for loading .env (allowed)
 - Don't add other pip packages unless I ask.
 
 ## Data rules
@@ -29,3 +30,4 @@ or the staging table (`/check` endpoint). This is a learning project.
 - Run frontend: `cd frontend && npm run dev`
 - DB setup (once): `createdb invoice_checker && psql -d invoice_checker -f schema.sql`
 - Load staging: `.venv/bin/python load_staging.py` (empties tb_invoice_staging, then loads invoices.csv)
+- Suggest fixes: `.venv/bin/python suggest.py` (calls the Claude API once per problem)
