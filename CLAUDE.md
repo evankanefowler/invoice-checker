@@ -4,7 +4,8 @@
 A tiny Python script that reads invoices from a CSV file and flags problems
 (missing amounts, duplicate invoice numbers, bad dates), plus a loader that copies
 the CSV into a local Postgres staging table. The same checks run on the CSV (CLI)
-or the staging table (`/check` endpoint). This is a learning project.
+or the staging table (`/check` endpoint). The `/suggest` endpoint (a "Suggest fix" button
+per row) asks Claude for a fix suggestion for one problem. This is a learning project.
 
 ## Stack
 - Python 3 in a virtual environment (.venv)

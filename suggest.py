@@ -76,15 +76,19 @@ def staging_rows():
         ).fetchall()
 
 
+def rows_for_problem(problem, all_rows):
+    # A duplicate involves every row with that invoice number; other problems, just their row
+    if problem["kind"] == "duplicate":
+        return [r for r in all_rows if r["invoice_number"] == problem["invoice_number"]]
+    return [r for r in all_rows if r["id"] == problem["row_id"]]
+
+
 if __name__ == "__main__":
     problems = check_staging()
     all_rows = staging_rows()
 
     for p in problems:
-        if p["kind"] == "duplicate":
-            rows = [r for r in all_rows if r["invoice_number"] == p["invoice_number"]]
-        else:
-            rows = [r for r in all_rows if r["id"] == p["row_id"]]
+        rows = rows_for_problem(p, all_rows)
 
         print(format_problem(p))
         suggestion = suggest_fix(p, rows)
