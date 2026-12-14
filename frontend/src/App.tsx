@@ -91,67 +91,97 @@ function App() {
     }
   }
 
-  if (error) return <p>Error: {error}</p>;
-  if (!result) return <p>Loading…</p>;
-  return (
-    <div>
-      <h1>Invoice Checker</h1>
-      <p>{result.problem_count} problem(s) found</p>
-      <table>
-        <thead>
-          <tr>
-            <th>Row</th>
-            <th>Invoice</th>
-            <th>Problem</th>
-            <th>Value</th>
-            <th>Suggestion</th>
-          </tr>
-        </thead>
-        <tbody>
-          {result.problems.map((problem) => {
-            const key = problemKey(problem);
-            const state = suggestions[key];
-            return (
-              <Fragment key={key}>
-                <tr>
-                  <td>{problem.row_id}</td>
-                  <td>{problem.invoice_number}</td>
-                  <td>{KIND_TEXT[problem.kind]}</td>
-                  <td>{problem.value}</td>
-                  <td>
-                    {problem.row_id !== null && (
-                      <button
-                        onClick={() => requestSuggestion(problem)}
-                        disabled={state?.status === "loading"}
-                      >
-                        {state?.status === "loading" ? "Suggesting…" : "Suggest fix"}
-                      </button>
+  let content;
+  if (error) {
+    content = <p className="status error">Error: {error}</p>;
+  } else if (!result) {
+    content = <p className="status">Loading…</p>;
+  } else {
+    content = (
+      <section className="card">
+        <p className="summary">
+          {result.problem_count} {result.problem_count === 1 ? "problem" : "problems"} found
+        </p>
+        <div className="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th className="num">Row</th>
+                <th>Invoice</th>
+                <th>Problem</th>
+                <th>Value</th>
+                <th className="action">Suggestion</th>
+              </tr>
+            </thead>
+            <tbody>
+              {result.problems.map((problem) => {
+                const key = problemKey(problem);
+                const state = suggestions[key];
+                return (
+                  <Fragment key={key}>
+                    <tr className="problem-row">
+                      <td className="num">{problem.row_id}</td>
+                      <td>{problem.invoice_number}</td>
+                      <td>
+                        <span className={`badge badge-${problem.kind}`}>
+                          {KIND_TEXT[problem.kind]}
+                        </span>
+                      </td>
+                      <td className="value">
+                        {problem.value === null || problem.value === "" ? (
+                          <span className="empty">—</span>
+                        ) : (
+                          problem.value
+                        )}
+                      </td>
+                      <td className="action">
+                        {problem.row_id !== null && (
+                          <button
+                            onClick={() => requestSuggestion(problem)}
+                            disabled={state?.status === "loading"}
+                          >
+                            {state?.status === "loading" ? "Suggesting…" : "Suggest fix"}
+                          </button>
+                        )}
+                      </td>
+                    </tr>
+                    {state?.status === "done" && (
+                      <tr className="suggestion-row">
+                        <td colSpan={COLUMN_COUNT}>
+                          <dl className="suggestion">
+                            <dt>Likely cause</dt>
+                            <dd>{state.suggestion.likely_cause}</dd>
+                            <dt>Next step</dt>
+                            <dd>{state.suggestion.next_step}</dd>
+                            <dt>Value recoverable</dt>
+                            <dd>{state.suggestion.value_recoverable ? "Yes" : "No"}</dd>
+                          </dl>
+                        </td>
+                      </tr>
                     )}
-                  </td>
-                </tr>
-                {state?.status === "done" && (
-                  <tr>
-                    <td colSpan={COLUMN_COUNT}>
-                      <strong>Likely cause:</strong> {state.suggestion.likely_cause}
-                      <br />
-                      <strong>Next step:</strong> {state.suggestion.next_step}
-                      <br />
-                      <strong>Value recoverable:</strong>{" "}
-                      {state.suggestion.value_recoverable ? "yes" : "no"}
-                    </td>
-                  </tr>
-                )}
-                {state?.status === "error" && (
-                  <tr>
-                    <td colSpan={COLUMN_COUNT}>Error: {state.message}</td>
-                  </tr>
-                )}
-              </Fragment>
-            );
-          })}
-        </tbody>
-      </table>
-    </div>
+                    {state?.status === "error" && (
+                      <tr className="error-row">
+                        <td colSpan={COLUMN_COUNT}>Error: {state.message}</td>
+                      </tr>
+                    )}
+                  </Fragment>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    );
+  }
+
+  return (
+    <main className="page">
+      <header className="page-header">
+        <h1>Invoice Checker</h1>
+        <p className="subtitle">Validation problems found in the staging table</p>
+      </header>
+      {content}
+    </main>
   );
 }
 
