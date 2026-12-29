@@ -2,6 +2,8 @@
 
 [![Tests](https://github.com/evankanefowler/invoice-checker/actions/workflows/tests.yml/badge.svg)](https://github.com/evankanefowler/invoice-checker/actions/workflows/tests.yml)
 
+![Invoice Checker web app: problems table with an AI-suggested fix for a duplicate invoice](docs/screenshot.png)
+
 Invoice Checker loads invoices from a CSV file into a Postgres staging table, checks them
 against six deterministic rules, and lists the problems in a small web app. For any one
 problem, you can ask Claude for a suggested likely cause and next step.
